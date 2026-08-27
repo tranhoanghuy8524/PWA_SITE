@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="BDC Biogas" />
-  <title>BDC - Giao ban máy phát điện Biogas V3.2.1 PWA</title>
+  <title>BDC - Giao ban máy phát điện Biogas V3.2.2 PWA</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -67,7 +67,7 @@ dialog{border:0;border-radius:18px;padding:0;box-shadow:0 24px 80px rgba(0,0,0,.
 @media(max-width:600px){.reading-grid{grid-template-columns:1fr 1fr}.machine-cards{grid-template-columns:1fr}.operation-card{padding:12px}.status-pills label{padding:8px 10px}.add-machine-card{min-height:82px}}
 
 
-/* V3.2.1 PWA shell */
+/* V3.2.2 PWA shell */
 .gas-bridge-frame{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:-9999px;border:0}
 .pwa-install-btn{white-space:nowrap}.pwa-reload-btn{min-width:38px;padding-left:10px;padding-right:10px}
 @media(max-width:640px){.app-header{padding-left:12px;padding-right:12px}.brand-subtitle{display:none}.header-actions{gap:6px}.pwa-install-btn{font-size:12px;padding:8px 10px}}
@@ -81,7 +81,7 @@ dialog{border:0;border-radius:18px;padding:0;box-shadow:0 24px 80px rgba(0,0,0,.
     <div class="brand">
       <div class="brand-mark">BG</div>
       <div>
-        <div class="brand-title">Biogas Shift V3.2.1 PWA</div>
+        <div class="brand-title">Biogas Shift V3.2.2 PWA</div>
         <div class="brand-subtitle">Google Sheets Cloud · Dùng chung</div>
       </div>
     </div>
@@ -100,7 +100,7 @@ dialog{border:0;border-radius:18px;padding:0;box-shadow:0 24px 80px rgba(0,0,0,.
       <div class="hero-card">
         <span class="eyebrow">BỘ PHẬN VẬN HÀNH MÁY PHÁT ĐIỆN BIOGAS</span>
         <h1>Phiếu giao ban ca trực</h1>
-        <p>Nhập phiếu ca trực, lưu trực tiếp vào Google Sheets và cùng xem lịch sử trên mọi điện thoại. <b>V3.2.1 PWA</b></p>
+        <p>Nhập phiếu ca trực, lưu trực tiếp vào Google Sheets và cùng xem lịch sử trên mọi điện thoại. <b>V3.2.2 PWA</b></p>
         <div class="hero-actions">
           <button class="btn btn-primary" data-action="new-record">+ Tạo phiếu mới</button>
           <button class="btn btn-secondary" data-nav="history">Xem lịch sử</button>
@@ -376,87 +376,67 @@ function machineHasEnteredData(m){
 }
 
 const PWA_BACKEND_URL = String(window.BDC_CONFIG?.BACKEND_URL || '').trim();
-const READ_METHODS = new Set(['apiHealth','apiListRecords']);
-const WRITE_METHODS = new Set(['apiAddMachine','apiSetMachineActive','apiDeleteMachine','apiSaveRecord','apiDeleteRecord']);
-let jsonpSeq=0;
+const RPC_METHODS = new Set(['apiHealth','apiListRecords','apiAddMachine','apiSetMachineActive','apiDeleteMachine','apiSaveRecord','apiDeleteRecord']);
+let frameRpcSeq=0;
 
-function jsonpCall(action, ...args){
+function frameRpcCall(method, ...args){
   if(!PWA_BACKEND_URL) return Promise.reject(new Error('Chưa cấu hình BACKEND_URL.'));
-  return new Promise((resolve,reject)=>{
-    const cb='__bdc_jsonp_'+Date.now()+'_'+(++jsonpSeq);
-    const script=document.createElement('script');
-    let done=false;
-    const cleanup=()=>{
-      if(done) return; done=true;
-      try{delete window[cb];}catch(e){window[cb]=undefined;}
-      script.remove();
-      clearTimeout(timer);
-    };
-    window[cb]=(envelope)=>{
-      if(done) return;
-      cleanup();
-      if(envelope && envelope.ok) resolve(envelope.result);
-      else reject(new Error(envelope?.error || 'JSONP backend trả về lỗi.'));
-    };
-    const sep=PWA_BACKEND_URL.includes('?')?'&':'?';
-    script.src=PWA_BACKEND_URL+sep+'transport=jsonp&callback='+encodeURIComponent(cb)+'&action='+encodeURIComponent(action)+'&args='+encodeURIComponent(JSON.stringify(args))+'&_='+Date.now();
-    script.async=true;
-    script.onerror=()=>{cleanup();reject(new Error('Không tải được JSONP từ Apps Script.'));};
-    const timer=setTimeout(()=>{cleanup();reject(new Error('Apps Script JSONP phản hồi quá thời gian.'));},30000);
-    document.head.appendChild(script);
-  });
-}
+  if(!RPC_METHODS.has(method)) return Promise.reject(new Error('API không được phép: '+method));
 
-function postWriteRequest(method,args,requestId){
   return new Promise((resolve,reject)=>{
+    const requestId='fr_'+Date.now()+'_'+(++frameRpcSeq)+'_'+Math.random().toString(36).slice(2,8);
     const iframe=document.createElement('iframe');
-    const target='bdc_post_'+requestId.replace(/[^A-Za-z0-9_-]/g,'');
-    iframe.name=target; iframe.style.display='none'; iframe.setAttribute('aria-hidden','true');
-    const form=document.createElement('form');
-    form.method='POST'; form.action=PWA_BACKEND_URL; form.target=target; form.style.display='none';
-    const fields={transport:'pwa321',requestId,method,args:JSON.stringify(args)};
-    Object.entries(fields).forEach(([k,v])=>{
-      const input=document.createElement('input'); input.type='hidden'; input.name=k; input.value=String(v); form.appendChild(input);
-    });
-    document.body.appendChild(iframe); document.body.appendChild(form);
-    let settled=false;
-    const finish=(err)=>{
-      if(settled)return; settled=true;
-      setTimeout(()=>{form.remove();iframe.remove();},1000);
-      err?reject(err):resolve();
-    };
-    // submit() không cần đọc response cross-origin. Kết quả thật sẽ được poll bằng JSONP.
-    try{form.submit();resolve();}catch(e){finish(e);}
-    setTimeout(()=>{form.remove();iframe.remove();},60000);
-  });
-}
+    const target='bdc_frame_rpc_'+requestId.replace(/[^A-Za-z0-9_-]/g,'');
+    iframe.name=target;
+    iframe.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:-9999px;border:0';
+    iframe.setAttribute('aria-hidden','true');
 
-async function pollWriteResult(requestId){
-  const deadline=Date.now()+45000;
-  let lastErr=null;
-  while(Date.now()<deadline){
-    try{
-      const state=await jsonpCall('apiPollResult',requestId);
-      if(state && state.pending===false){
-        if(state.ok) return state.result;
-        throw new Error(state.error || 'Apps Script không ghi được dữ liệu.');
-      }
-    }catch(e){lastErr=e;}
-    await new Promise(r=>setTimeout(r,550));
-  }
-  throw lastErr || new Error('Google Apps Script ghi dữ liệu quá thời gian.');
+    const form=document.createElement('form');
+    form.method='POST';
+    form.action=PWA_BACKEND_URL;
+    form.target=target;
+    form.style.display='none';
+    const fields={transport:'pwa322',requestId,method,args:JSON.stringify(args)};
+    Object.entries(fields).forEach(([k,v])=>{
+      const input=document.createElement('input');
+      input.type='hidden'; input.name=k; input.value=String(v); form.appendChild(input);
+    });
+
+    let settled=false;
+    const cleanup=()=>{
+      window.removeEventListener('message',onMessage);
+      clearTimeout(timer);
+      setTimeout(()=>{try{form.remove();iframe.remove();}catch(e){}},100);
+    };
+    const finish=(err,result)=>{
+      if(settled)return; settled=true; cleanup();
+      err?reject(err):resolve(result);
+    };
+    const onMessage=(ev)=>{
+      // Quan trọng: response có thể đến từ script.googleusercontent.com sau redirect.
+      // Chỉ tin đúng contentWindow của iframe + requestId tương ứng.
+      if(ev.source!==iframe.contentWindow) return;
+      const m=ev.data||{};
+      if(m.type!=='BDC_FRAME_RPC_RESULT' || m.id!==requestId) return;
+      if(m.ok) finish(null,m.result);
+      else finish(new Error(m.error||'Apps Script RPC trả về lỗi.'));
+    };
+    window.addEventListener('message',onMessage);
+    const timer=setTimeout(()=>finish(new Error('Apps Script RPC phản hồi quá thời gian.')),45000);
+
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+    try{ form.submit(); }
+    catch(e){ finish(new Error('Không gửi được yêu cầu đến Apps Script: '+(e?.message||e))); }
+  });
 }
 
 async function gasCall(fn, ...args){
-  if(READ_METHODS.has(fn)) return jsonpCall(fn,...args);
-  if(!WRITE_METHODS.has(fn)) throw new Error('API không được phép: '+fn);
-  const requestId='r'+Date.now()+'_'+Math.random().toString(36).slice(2,10);
-  await postWriteRequest(fn,args,requestId);
-  return pollWriteResult(requestId);
+  return frameRpcCall(fn,...args);
 }
 
 function initGasBridge(){
-  // V3.2.1 không còn dùng iframe bridge. Giữ hàm no-op để tương thích code cũ.
+  // V3.2.2 dùng iframe RPC tạo động theo từng request; iframe bridge cố định cũ không còn dùng.
   const frame=$('#gasBridgeFrame'); if(frame) frame.remove();
 }
 function normalizeServerError(e){
@@ -974,7 +954,7 @@ $('#backendSettingsBtn')?.addEventListener('click',()=>{
 });
 $('#reloadPwaBtn')?.addEventListener('click',()=>location.reload());
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW register failed',err)));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(err=>console.warn('SW register failed',err)));
 }
 updateInstallButton();
 initGasBridge();
