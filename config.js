@@ -10,7 +10,7 @@
   var saved='';
   try { saved=(localStorage.getItem(STORAGE_KEY)||'').trim(); } catch(e) {}
   window.BDC_CONFIG = Object.freeze({
-    VERSION: '3.2-pwa-installable',
+    VERSION: '3.2.1-jsonp-post',
     STORAGE_KEY: STORAGE_KEY,
     BACKEND_URL: fromQuery || saved || DEFAULT_BACKEND_URL
   });
