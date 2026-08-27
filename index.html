@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b5d5e" />
+  <meta name="description" content="Phiếu giao ban ca trực vận hành online máy phát điện biogas" />
+  <meta name="application-name" content="BDC Biogas Shift" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BDC Biogas" />
+  <title>BDC - Giao ban máy phát điện Biogas V3.2 PWA</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="./config.js"></script>
+  <style>
+:root{
+  --bg:#f3f6f7;--surface:#fff;--surface-2:#f8fbfb;--text:#1b2a2f;--muted:#64757b;
+  --primary:#0b5d5e;--primary-2:#0d7778;--accent:#dff2ef;--line:#d8e0e2;
+  --warning:#a85d00;--warning-bg:#fff5e8;--danger:#b42318;--danger-bg:#fff0ef;
+  --success:#13795b;--shadow:0 10px 28px rgba(25,50,57,.08);--radius:18px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
+button,input,select,textarea{font:inherit} button{cursor:pointer}.hidden{display:none!important}
+.app-header{position:sticky;top:0;z-index:20;height:70px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1180px)/2))}
+.brand{display:flex;gap:11px;align-items:center}.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;font-weight:800;display:grid;place-items:center;letter-spacing:.5px}.brand-title{font-weight:800;font-size:15px;letter-spacing:.5px}.brand-subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+.app-shell{max-width:1180px;margin:0 auto;padding:24px 18px 40px}.view{display:none}.view.active{display:block}
+.hero-card{border-radius:26px;padding:34px;background:linear-gradient(135deg,#0a4f50,#0d6e70);color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero-card:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-90px;top:-120px;background:rgba(255,255,255,.08)}.eyebrow{text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:1.3px;color:#74a4a5}.hero-card .eyebrow{color:#bfe3df}.hero-card h1{font-size:34px;line-height:1.05;margin:10px 0}.hero-card p{max-width:650px;color:#e4f3f1;margin:0 0 24px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:750;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn:active{transform:translateY(1px)}.btn-primary{background:var(--primary);color:#fff}.hero-card .btn-primary{background:#fff;color:var(--primary)}.btn-secondary{background:var(--accent);color:var(--primary)}.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}.hero-card .btn-secondary{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.23)}.btn-danger{background:var(--danger);color:#fff}.btn-sm{padding:8px 11px;border-radius:10px;font-size:13px}.link-btn{border:0;background:transparent;color:var(--primary);font-weight:750;padding:6px 0}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 5px 16px rgba(20,54,64,.04)}.stat-card.warning{background:var(--warning-bg)}.stat-label{color:var(--muted);font-size:13px;font-weight:650}.stat-value{font-size:34px;font-weight:850;margin:6px 0}.stat-foot{font-size:12px;color:var(--muted)}
+.panel,.print-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 5px 16px rgba(20,54,64,.04)}.panel{padding:20px;margin-top:18px}.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.section-heading h1,.section-heading h2{margin:5px 0 0}.section-heading p{color:var(--muted);margin:8px 0 0}.history-heading{margin-bottom:16px}.record-list{display:grid;gap:12px;margin-top:14px}.record-card{border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.record-main{min-width:0}.record-topline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.record-title{font-weight:850}.record-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:7px}.record-note{font-size:13px;color:#3d5056;margin-top:7px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.record-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.badge{font-size:11px;border-radius:999px;padding:4px 8px;font-weight:800}.badge.completed{background:#e8f7f1;color:var(--success)}.badge.draft{background:#eef2f4;color:#59686e}.badge.alert{background:var(--danger-bg);color:var(--danger)}.empty-state{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;background:var(--surface-2)}
+.form-topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:16px}.form-topbar h1{margin:5px 0 3px}.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}.save-state{font-size:12px;color:var(--muted)}.shift-form{display:grid;gap:14px}.paper-head,.form-section{padding:20px}.paper-head h2{text-align:center;font-size:20px;margin:22px 0}.paper-head h2 span{font-size:15px}.paper-title-block{display:grid;grid-template-columns:1fr minmax(280px,40%);align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden}.dept{font-weight:850;display:grid;place-items:center;padding:18px;text-align:center}.doc-meta{border-left:1px solid var(--line);display:grid}.doc-meta label{display:grid;grid-template-columns:120px 1fr;align-items:center;border-bottom:1px solid var(--line);padding:7px 10px;font-size:12px}.doc-meta label:last-child{border-bottom:0}.doc-meta input{border:0;padding:5px;background:transparent}
+.form-section{position:relative;padding-top:22px}.section-index{position:absolute;left:20px;top:20px;background:var(--primary);color:#fff;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:850}.section-title{padding-left:44px;margin-bottom:16px}.section-title h2{font-size:18px;margin:0}.section-title p{margin:4px 0 0;color:var(--muted);font-size:13px}.action-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.grid{display:grid;gap:12px}.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.span-2{grid-column:span 2}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:12px;color:var(--muted);font-weight:700;display:grid;gap:6px}input,select,textarea{width:100%;border:1px solid #cad5d8;border-radius:10px;padding:10px 11px;background:#fff;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(13,119,120,.10)}textarea{resize:vertical}
+.machine-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.machine-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface-2)}.machine-card h3{margin:0 0 11px;font-size:15px}.status-pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}.status-pills label{display:inline-flex;grid-template-columns:auto auto;align-items:center;border:1px solid var(--line);background:#fff;padding:7px 9px;border-radius:999px;color:var(--text);font-size:12px}.status-pills input{width:auto}.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.parameter-list{display:grid;gap:10px}.parameter-row{display:grid;grid-template-columns:minmax(160px,1.2fr) repeat(4,1fr);gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px solid #edf1f2}.parameter-row:last-child{border-bottom:0}.parameter-name{font-weight:750;font-size:13px;padding:10px 0}.parameter-cell label{font-size:10px}.parameter-cell input{padding:9px}
+.aux-list{display:grid;gap:8px}.aux-row{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(230px,1fr) 1.5fr;gap:10px;align-items:center;border-bottom:1px solid #edf1f2;padding:8px 0}.aux-row:last-child{border-bottom:0}.aux-name{font-weight:700;font-size:13px}.aux-status{display:flex;gap:8px;flex-wrap:wrap}.aux-status label{display:inline-flex;grid-template-columns:auto auto;align-items:center;color:var(--text);font-size:12px}.aux-status input{width:auto}
+.repeat-list{display:grid;gap:10px}.repeat-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface-2);position:relative}.repeat-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.repeat-card-title{font-size:13px;font-weight:850}.remove-btn{border:0;background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:6px 8px;font-weight:800;font-size:12px}.incident-grid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:9px}.incident-grid .wide{grid-column:span 2}.work-grid{display:grid;grid-template-columns:1fr auto;gap:8px}.follow-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:9px}
+.radio-panel{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap}.radio-panel legend{font-size:12px;font-weight:800;color:var(--muted);padding:0 5px}.radio-panel label{display:inline-flex;grid-template-columns:auto auto;align-items:center;color:var(--text);background:var(--surface-2);padding:8px;border-radius:10px}.radio-panel input{width:auto}.sign-note{font-size:12px;color:var(--muted);margin-bottom:0}
+.filter-panel{margin-top:0}.filter-grid{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;align-items:end}.filter-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.file-btn{cursor:pointer}.history-count{font-size:13px;color:var(--muted);margin:14px 2px 0}
+.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;height:68px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}.nav-item{border:0;background:transparent;display:grid;place-items:center;align-content:center;gap:2px;color:#718086}.nav-item span{font-size:22px;line-height:1}.nav-item small{font-size:10px}.nav-item.active{color:var(--primary);font-weight:800}
+.toast{position:fixed;top:82px;left:50%;transform:translate(-50%,-12px);z-index:80;background:#1b2a2f;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;opacity:0;pointer-events:none;transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;border-radius:18px;padding:0;box-shadow:0 24px 80px rgba(0,0,0,.25);max-width:420px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(0,0,0,.4)}.dialog-card{padding:22px}.dialog-card h3{margin:0 0 8px}.dialog-card p{color:var(--muted)}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+@media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.cols-2,.cols-3{grid-template-columns:1fr}.span-2{grid-column:auto}.machine-cards{grid-template-columns:1fr}.filter-grid{grid-template-columns:1fr 1fr}.filter-grid label:first-child{grid-column:1/-1}.paper-title-block{grid-template-columns:1fr}.doc-meta{border-left:0;border-top:1px solid var(--line)}.parameter-row{grid-template-columns:1fr 1fr 1fr}.parameter-name{grid-column:1/-1}.aux-row{grid-template-columns:1fr}.incident-grid,.follow-grid{grid-template-columns:1fr}.incident-grid .wide{grid-column:auto}.form-topbar{align-items:flex-start;flex-direction:column}.record-card{grid-template-columns:1fr}.record-actions{justify-content:flex-start}}
+@media(max-width:600px){body{padding-bottom:78px}.app-header{height:62px;padding:0 14px}.brand-subtitle{display:none}.app-shell{padding:14px 12px 28px}.hero-card{padding:25px 20px;border-radius:20px}.hero-card h1{font-size:28px}.hero-actions{display:grid}.dashboard-grid{grid-template-columns:repeat(3,1fr);gap:7px}.stat-card{padding:12px}.stat-value{font-size:26px}.stat-label{font-size:11px}.stat-foot{display:none}.paper-head,.form-section,.panel{padding:14px;border-radius:15px}.section-index{left:14px;top:14px}.section-title{padding-left:41px}.topbar-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.topbar-actions .btn:first-child{display:none}.topbar-actions .btn:last-child{grid-column:1/-1}.bottom-nav{display:grid}.paper-title-block{font-size:12px}.doc-meta label{grid-template-columns:105px 1fr}.field-row,.mini-grid{grid-template-columns:1fr 1fr}.filter-grid{grid-template-columns:1fr}.filter-grid label:first-child{grid-column:auto}.filter-actions{grid-column:auto}.parameter-row{grid-template-columns:1fr 1fr}.parameter-name{grid-column:1/-1}.section-heading{align-items:flex-start}.history-heading{flex-direction:column}.record-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+@media print{body{background:#fff;padding:0;font-size:10pt}.no-print,.bottom-nav,.app-header{display:none!important}.app-shell{max-width:none;padding:0}.view{display:none!important}#formView{display:block!important}.shift-form{gap:7mm}.print-card{box-shadow:none;border:1px solid #777;border-radius:0;break-inside:avoid;padding:7mm}.paper-head{break-after:avoid}.section-index{border-radius:0}.parameter-row,.aux-row{break-inside:avoid}.paper-title-block{border-radius:0}input,select,textarea{border:0;border-bottom:1px dotted #777;border-radius:0;padding:3px;box-shadow:none!important}.repeat-card{break-inside:avoid;background:#fff}.btn{display:none!important}}
+
+/* ===== V2 online additions ===== */
+.header-actions{display:flex;align-items:center;gap:8px}.sync-pill,.user-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800;color:var(--muted)}.sync-dot{width:8px;height:8px;border-radius:50%;background:#9aa8ad}.sync-pill.online .sync-dot{background:#1f9d72;box-shadow:0 0 0 3px rgba(31,157,114,.12)}.sync-pill.syncing .sync-dot{background:#e4a11b}.sync-pill.offline .sync-dot{background:#d92d20}.user-pill{color:var(--primary);background:var(--accent)}
+.auth-gate{position:fixed;inset:0;z-index:200;background:linear-gradient(145deg,#083f40,#0b6b6d);display:grid;place-items:center;padding:20px}.auth-gate.hidden{display:none}.auth-card{width:min(430px,100%);background:#fff;border-radius:26px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.25)}.auth-logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:18px}.auth-card h1{margin:7px 0 8px;font-size:27px}.auth-card p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 18px}.login-form{display:grid;gap:12px}.login-form .btn{margin-top:3px}.login-error{min-height:20px;color:var(--danger);font-size:12px;margin-top:8px}.demo-credentials{font-size:11px;line-height:1.5;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:10px;border-radius:12px;margin-top:10px}
+.preview-banner{position:sticky;top:62px;z-index:19;background:#fff3d6;color:#7a4c00;border-bottom:1px solid #f2d28a;text-align:center;padding:7px 10px;font-size:11px;font-weight:800}
+@media(max-width:600px){.sync-pill{padding:6px 8px}.sync-pill #syncText{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.user-pill{display:none!important}.header-actions .btn{padding:7px 9px}.auth-card{padding:22px;border-radius:22px}}
+
+/* ===== V2 Google Sheets Cloud ===== */
+.cloud-note{font-size:12px;color:var(--muted);line-height:1.5}.settings-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}.settings-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}.settings-card h2{margin:0 0 12px;font-size:18px}.settings-card h3{margin:18px 0 8px;font-size:15px}.settings-kv{display:grid;grid-template-columns:120px 1fr;gap:7px;font-size:13px;margin:8px 0}.settings-kv b{color:var(--muted)}.user-list{display:grid;gap:8px;margin-top:12px}.user-row{border:1px solid var(--line);border-radius:12px;padding:11px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.user-name{font-weight:800;font-size:13px}.user-meta{font-size:11px;color:var(--muted);margin-top:3px}.user-actions{display:flex;gap:6px;flex-wrap:wrap}.role-pill{font-size:10px;font-weight:800;border-radius:999px;padding:3px 7px;background:var(--accent);color:var(--primary)}.role-pill.off{background:#eef1f2;color:#7b878b}.cloud-banner{background:#eaf7f2;border:1px solid #c8e9dc;color:#126449;padding:10px 13px;border-radius:13px;font-size:12px;font-weight:700;margin-bottom:14px}.bottom-nav{grid-template-columns:repeat(3,1fr)}
+@media(max-width:850px){.settings-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.user-row{grid-template-columns:1fr}.user-actions{display:grid;grid-template-columns:1fr 1fr}.settings-kv{grid-template-columns:105px 1fr}}
+.connection-error{max-width:1260px;margin:10px auto 0;padding:10px 14px;background:#fff0ee;border:1px solid #ffd0c9;border-radius:12px;color:#8a1c13;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}.connection-error.hidden{display:none}.connection-error span{display:block;margin-top:3px;word-break:break-word}@media(max-width:600px){.connection-error{margin:8px 12px 0;align-items:flex-start;flex-direction:column}.connection-error .btn{width:100%}}
+
+/* ===== V3.1 operation workflow ===== */
+.machine-card{display:grid;gap:11px}.machine-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.machine-card-head h3{margin:0;font-size:17px}.machine-mode{min-width:155px}.machine-mode label{font-size:10px}.machine-mode select{padding:8px 10px;font-size:12px}.add-machine-card{min-height:128px;border:2px dashed #a9c6c6;border-radius:14px;background:#f7fbfb;color:var(--primary);display:grid;place-items:center;font-weight:850;font-size:15px}.add-machine-card:hover{background:var(--accent)}
+.machine-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.machine-tools{display:flex;gap:6px;flex-wrap:wrap}.machine-tool-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:800;color:var(--muted);cursor:pointer}.machine-tool-btn:hover{background:var(--accent);color:var(--primary)}.machine-tool-btn.danger{color:var(--danger);border-color:#efc8c2}.machine-tool-btn.danger:hover{background:var(--danger-bg)}.catalog-badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 7px;font-size:9px;font-weight:850;background:#fff3d8;color:#8a5a00;border:1px solid #f0ddb0}.catalog-badge.deleted{background:var(--danger-bg);color:var(--danger);border-color:#efc8c2}.manage-hidden-card{min-height:128px;border:2px dashed #c7d2d2;border-radius:14px;background:#fff;color:var(--text);display:grid;place-items:center;font-weight:850;font-size:14px;cursor:pointer}.manage-hidden-card:hover{background:#f4f8f8}.hidden-machine-list{display:grid;gap:8px;max-height:360px;overflow:auto;margin-top:14px}.hidden-machine-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}.hidden-machine-row strong{font-size:13px}.hidden-machine-actions{display:flex;gap:6px;flex-wrap:wrap}.machine-dialog-card{padding:22px}.machine-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.machine-dialog-head h3{margin:0}.icon-close{border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--muted)}
+.operation-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.operation-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface-2)}.operation-card.running{border-left:4px solid #1f9d72}.operation-card.fault{border-left:4px solid var(--danger);background:#fff9f8}.operation-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.operation-card h3{margin:0;font-size:15px}.machine-state-badge{font-size:11px;font-weight:850;border-radius:999px;padding:5px 8px}.machine-state-badge.running{background:#e5f6ef;color:#13795b}.machine-state-badge.fault{background:var(--danger-bg);color:var(--danger)}.reading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fault-text{min-height:92px}.incident-grid-simple{display:grid;grid-template-columns:1.2fr 1fr 3fr;gap:9px;align-items:end}.incident-grid-simple textarea{min-height:78px}.section-hint{background:#eef8f7;border:1px solid #d4ece9;border-radius:12px;padding:10px 12px;font-size:12px;color:#45666a;margin-bottom:12px}.auto-note{font-size:11px;color:var(--muted);margin-top:6px}
+@media(max-width:850px){.operation-cards{grid-template-columns:1fr}.incident-grid-simple{grid-template-columns:1fr}.machine-card-head{align-items:flex-start;flex-direction:column}.machine-mode{width:100%}}
+@media(max-width:600px){.reading-grid{grid-template-columns:1fr 1fr}.machine-cards{grid-template-columns:1fr}.operation-card{padding:12px}.status-pills label{padding:8px 10px}.add-machine-card{min-height:82px}}
+
+
+/* V3.2 PWA shell */
+.gas-bridge-frame{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;top:-9999px;border:0}
+.pwa-install-btn{white-space:nowrap}.pwa-reload-btn{min-width:38px;padding-left:10px;padding-right:10px}
+@media(max-width:640px){.app-header{padding-left:12px;padding-right:12px}.brand-subtitle{display:none}.header-actions{gap:6px}.pwa-install-btn{font-size:12px;padding:8px 10px}}
+@media(display-mode:standalone){body{overscroll-behavior-y:none}.app-header{padding-top:max(10px,env(safe-area-inset-top))}}
+</style>
+
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-mark">BG</div>
+      <div>
+        <div class="brand-title">Biogas Shift V3.2 PWA</div>
+        <div class="brand-subtitle">Google Sheets Cloud · Dùng chung</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installAppBtn" class="btn btn-secondary btn-sm pwa-install-btn hidden" type="button">Cài ứng dụng</button>
+      <button id="backendSettingsBtn" class="btn btn-ghost btn-sm pwa-reload-btn" type="button" title="Cấu hình Apps Script">⚙</button>
+      <button id="reloadPwaBtn" class="btn btn-ghost btn-sm pwa-reload-btn" type="button" title="Tải lại ứng dụng">↻</button>
+      <span id="syncPill" class="sync-pill"><span class="sync-dot"></span><span id="syncText">Chưa kết nối</span></span>
+    </div>
+  </header>
+  <div id="connectionError" class="connection-error hidden no-print"><div><b>Không kết nối được Google Sheets.</b><span id="connectionErrorText"></span></div><button id="retryConnectionBtn" class="btn btn-ghost btn-sm" type="button">Thử lại</button></div>
+
+  <iframe id="gasBridgeFrame" class="gas-bridge-frame" title="Google Apps Script data bridge" aria-hidden="true" tabindex="-1"></iframe>
+  <main class="app-shell">
+    <section id="homeView" class="view active">
+      <div class="hero-card">
+        <span class="eyebrow">BỘ PHẬN VẬN HÀNH MÁY PHÁT ĐIỆN BIOGAS</span>
+        <h1>Phiếu giao ban ca trực</h1>
+        <p>Nhập phiếu ca trực, lưu trực tiếp vào Google Sheets và cùng xem lịch sử trên mọi điện thoại. <b>V3.2 PWA</b></p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-action="new-record">+ Tạo phiếu mới</button>
+          <button class="btn btn-secondary" data-nav="history">Xem lịch sử</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="stat-card">
+          <div class="stat-label">Tổng phiếu</div>
+          <div id="statTotal" class="stat-value">0</div>
+          <div class="stat-foot">trên Google Sheets</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">Phiếu hoàn tất</div>
+          <div id="statCompleted" class="stat-value">0</div>
+          <div class="stat-foot">đã xác nhận bàn giao</div>
+        </article>
+        <article class="stat-card warning">
+          <div class="stat-label">Có sự cố/cảnh báo</div>
+          <div id="statIncident" class="stat-value">0</div>
+          <div class="stat-foot">phiếu có ghi nhận sự cố</div>
+        </article>
+      </div>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Gần đây</span>
+            <h2>Phiếu mới nhất</h2>
+          </div>
+          <button class="link-btn" data-nav="history">Xem tất cả →</button>
+        </div>
+        <div id="recentList" class="record-list"></div>
+      </section>
+    </section>
+
+    <section id="formView" class="view">
+      <div class="form-topbar no-print">
+        <div>
+          <button class="link-btn" data-nav="home">← Trang chính</button>
+          <h1 id="formTitle">Tạo phiếu giao ban</h1>
+          <div id="saveState" class="save-state">Chưa lưu</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="printBtn" class="btn btn-ghost btn-sm">In / PDF</button>
+          <button id="saveDraftBtn" class="btn btn-secondary btn-sm">Lưu nháp</button>
+          <button id="completeBtn" class="btn btn-primary btn-sm">Hoàn tất phiếu</button>
+        </div>
+      </div>
+
+      <form id="shiftForm" class="shift-form" autocomplete="off">
+        <input type="hidden" id="recordId" />
+        <input type="hidden" id="recordStatus" value="draft" />
+
+        <section class="paper-head print-card">
+          <div class="paper-title-block">
+            <div class="dept">BỘ PHẬN VẬN HÀNH MÁY PHÁT ĐIỆN BIOGAS</div>
+            <div class="doc-meta">
+              <label>Mã biểu mẫu <input name="formCode" placeholder="VD: VH-BG-01" /></label>
+              <label>Lần ban hành <input name="issueNo" placeholder="01" /></label>
+              <label>Ngày hiệu lực <input name="effectiveDate" type="date" /></label>
+            </div>
+          </div>
+          <h2>PHIẾU GIAO BAN CA TRỰC<br/><span>VẬN HÀNH ONLINE MÁY PHÁT ĐIỆN BIOGAS</span></h2>
+
+          <div class="grid cols-2">
+            <label>Ngày <input name="date" type="date" required /></label>
+            <label>Ca trực
+              <select name="shift" required>
+                <option value="">-- Chọn ca --</option>
+                <option>Ca 1</option><option>Ca 2</option><option>Ca 3</option>
+              </select>
+            </label>
+            <div class="field-row">
+              <label>Thời gian từ <input name="startTime" type="time" /></label>
+              <label>đến <input name="endTime" type="time" /></label>
+            </div>
+            <label>Số máy vận hành <input name="machineCount" type="number" min="0" max="20" /></label>
+            <label>Người phụ trách <input name="responsible" placeholder="Họ và tên" /></label>
+          </div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">1</div>
+          <div class="section-title"><h2>Thông tin nhân sự</h2><p>Nhân sự giao, nhận và phụ trách ca.</p></div>
+          <div class="grid cols-2">
+            <label>Nhân sự ca giao <input name="outgoingStaff" /></label>
+            <label>Nhân sự ca nhận <input name="incomingStaff" /></label>
+            <label>Người phụ trách / Trưởng ca <input name="shiftLeader" /></label>
+            <label>Ghi chú nhân sự <input name="personnelNote" /></label>
+          </div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">2</div>
+          <div class="section-title"><h2>Tình trạng máy phát điện</h2><p>Chọn chế độ vận hành và trạng thái Chạy / Dừng / Lỗi cho từng máy.</p></div>
+          <div class="section-hint">Danh mục máy dùng chung trên Google Sheets. Máy thêm mới sẽ tự xuất hiện cho các ca sau và trên các thiết bị khác.</div>
+          <div id="machineStatusContainer" class="machine-cards"></div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">3</div>
+          <div class="section-title"><h2>Thông số vận hành máy</h2><p>Chỉ hiện ô nhập cho máy đang Chạy; máy Lỗi chỉ hiện ô mô tả lỗi; máy Dừng không cần nhập.</p></div>
+          <div id="parametersContainer" class="operation-cards"></div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">5</div>
+          <div class="section-title action-title">
+            <div><h2>Sự cố / Cảnh báo phát sinh trong ca</h2><p>Chọn máy, loại Sự cố/Cảnh báo và nhập nội dung.</p></div>
+            <button type="button" class="btn btn-secondary btn-sm no-print" id="addIncidentBtn">+ Thêm máy</button>
+          </div>
+          <div id="incidentContainer" class="repeat-list"></div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">6</div>
+          <div class="section-title action-title">
+            <div><h2>Công việc đã thực hiện trong ca</h2><p>Ghi lại các công việc nổi bật.</p></div>
+            <button type="button" class="btn btn-secondary btn-sm no-print" id="addWorkBtn">+ Thêm công việc</button>
+          </div>
+          <div id="workContainer" class="repeat-list"></div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">7</div>
+          <div class="section-title action-title">
+            <div><h2>Nội dung cần ca sau tiếp tục theo dõi</h2><p>Bàn giao các nội dung chưa hoàn tất.</p></div>
+            <button type="button" class="btn btn-secondary btn-sm no-print" id="addFollowupBtn">+ Thêm nội dung</button>
+          </div>
+          <div id="followupContainer" class="repeat-list"></div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">8</div>
+          <div class="section-title"><h2>Đánh giá cuối ca</h2><p>Tổng hợp tình trạng tại thời điểm bàn giao.</p></div>
+          <fieldset class="radio-panel">
+            <legend>Tình trạng chung</legend>
+            <label><input type="radio" name="generalStatus" value="Hệ thống vận hành bình thường"/> Hệ thống vận hành bình thường</label>
+            <label><input type="radio" name="generalStatus" value="Có cảnh báo nhưng vẫn vận hành"/> Có cảnh báo nhưng vẫn vận hành</label>
+            <label><input type="radio" name="generalStatus" value="Có máy dừng sự cố"/> Có máy dừng sự cố</label>
+            <label><input type="radio" name="generalStatus" value="Cần hỗ trợ kỹ thuật"/> Cần hỗ trợ kỹ thuật</label>
+            <label><input type="radio" name="generalStatus" value="Có nội dung cần xử lý khẩn cấp"/> Có nội dung cần xử lý khẩn cấp</label>
+          </fieldset>
+          <div class="grid cols-2">
+            <div class="field-row">
+              <label>Số máy đang chạy <input name="runningMachines" type="number" min="0" /></label>
+              <label>/ Tổng số máy <input name="totalMachines" type="number" min="0" /></label>
+            </div>
+            <label>Tổng số cảnh báo / sự cố trong ca <input name="totalIncidents" type="number" min="0" /></label>
+            <label class="span-2">Tình trạng chung (ghi chú ngắn) <input name="generalCondition" /></label>
+          </div>
+        </section>
+
+        <section class="form-section print-card">
+          <div class="section-index">9</div>
+          <div class="section-title"><h2>Xác nhận bàn giao</h2><p>Ghi rõ họ tên người xác nhận.</p></div>
+          <div class="grid cols-3">
+            <label>Người giao ca <input name="confirmOutgoing" placeholder="Họ và tên" /></label>
+            <label>Người nhận ca <input name="confirmIncoming" placeholder="Họ và tên" /></label>
+            <label>Trưởng ca / Phụ trách <input name="confirmLeader" placeholder="Họ và tên" /></label>
+          </div>
+          <p class="sign-note">Bản Google Cloud lưu xác nhận bằng họ tên và ghi nhận thời gian cập nhật cuối cùng trong Google Sheets.</p>
+        </section>
+      </form>
+    </section>
+
+    <section id="historyView" class="view">
+      <div class="section-heading history-heading">
+        <div>
+          <span class="eyebrow">Tra cứu</span>
+          <h1>Lịch sử phiếu giao ban</h1>
+          <p>Tìm lại phiếu theo ngày, ca, người phụ trách, tên máy hoặc nội dung sự cố.</p>
+        </div>
+        <button class="btn btn-primary" data-action="new-record">+ Phiếu mới</button>
+      </div>
+
+      <section class="panel filter-panel">
+        <div class="filter-grid">
+          <label>Tìm kiếm
+            <input id="historySearch" type="search" placeholder="Người phụ trách, tên máy, sự cố..." />
+          </label>
+          <label>Ca trực
+            <select id="historyShiftFilter"><option value="">Tất cả</option><option>Ca 1</option><option>Ca 2</option><option>Ca 3</option></select>
+          </label>
+          <label>Trạng thái
+            <select id="historyStatusFilter"><option value="">Tất cả</option><option value="completed">Hoàn tất</option><option value="draft">Nháp</option></select>
+          </label>
+          <label>Từ ngày <input id="historyFromDate" type="date" /></label>
+          <label>Đến ngày <input id="historyToDate" type="date" /></label>
+          <div class="filter-actions">
+            <button id="resetFilterBtn" class="btn btn-ghost btn-sm">Xóa lọc</button>
+            <button id="exportCsvBtn" class="btn btn-secondary btn-sm">Xuất CSV</button>
+            <button id="backupBtn" class="btn btn-ghost btn-sm">Sao lưu JSON</button>
+            <label class="btn btn-ghost btn-sm file-btn">Khôi phục<input id="restoreInput" type="file" accept="application/json" hidden /></label>
+            <button id="syncNowBtn" class="btn btn-primary btn-sm">Đồng bộ ngay</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="historyCount" class="history-count"></div>
+      <div id="historyList" class="record-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav no-print" aria-label="Điều hướng chính">
+    <button data-nav="home" class="nav-item active"><span>⌂</span><small>Trang chính</small></button>
+    <button data-action="new-record" class="nav-item"><span>＋</span><small>Phiếu mới</small></button>
+    <button data-nav="history" class="nav-item"><span>☰</span><small>Lịch sử</small></button>
+  </nav>
+
+  <dialog id="hiddenMachinesDialog">
+    <div class="machine-dialog-card">
+      <div class="machine-dialog-head">
+        <div><h3>Máy đã ẩn</h3><p class="muted">Máy ẩn sẽ không xuất hiện ở phiếu mới. Có thể hiện lại hoặc xóa khỏi danh mục.</p></div>
+        <button type="button" id="closeHiddenMachinesBtn" class="icon-close" aria-label="Đóng">×</button>
+      </div>
+      <div id="hiddenMachinesList" class="hidden-machine-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="confirmDialog">
+    <form method="dialog" class="dialog-card">
+      <h3 id="dialogTitle">Xác nhận</h3>
+      <p id="dialogMessage">Bạn có chắc chắn?</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost">Hủy</button>
+        <button id="dialogConfirmBtn" value="confirm" class="btn btn-danger">Xác nhận</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+const STORAGE_KEY = 'bdc_bg_shift_v32_pwa_cache';
+const UI_VERSION = '3.1.2-machine-manage';
+const EXPECTED_BACKEND = '3.1.2-machine-manage';
+const DEFAULT_MACHINE_NAMES = ['PT9','PT8','PT6','PT3','LT9','TL','NTF1','NTF2','NTF3','NTF4','Sagri','BAF'];
+const MACHINE_MODES = ['Cao điểm','Bỏ thấp điểm','Full'];
+let machineCatalog = [...DEFAULT_MACHINE_NAMES];
+let hiddenMachineCatalog = [];
+let currentRecord = null;
+let lastServerSnapshot = '';
+let deleteTargetId = null;
+let machineDeleteTargetName = null;
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const esc = (v='') => String(v).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const nowIso = () => new Date().toISOString();
+const today = () => new Date().toISOString().slice(0,10);
+function applyMachineCatalogPayload(data){
+  const state=data && data.machineCatalogState;
+  if(state && Array.isArray(state.active) && Array.isArray(state.hidden)){
+    machineCatalog=[...state.active];
+    hiddenMachineCatalog=[...state.hidden];
+    return;
+  }
+  if(data && Array.isArray(data.machineCatalog)){
+    machineCatalog=[...data.machineCatalog];
+    hiddenMachineCatalog=[];
+  }
+}
+function machineCatalogStatus(name){
+  const key=String(name||'').trim().toLowerCase();
+  if(machineCatalog.some(n=>n.toLowerCase()===key)) return 'active';
+  if(hiddenMachineCatalog.some(n=>n.toLowerCase()===key)) return 'hidden';
+  return 'deleted';
+}
+function machineHasEnteredData(m){
+  if(!m) return false;
+  const r=m.readings||{};
+  return !!(m.status || m.faultNote || r.power || r.frequency || r.oilAfterFilter || r.temperature);
+}
+
+const PWA_BACKEND_URL = String(window.BDC_CONFIG?.BACKEND_URL || '').trim();
+const bridgeState={ready:false,readyPromise:null,readyResolve:null,pending:new Map(),seq:0};
+bridgeState.readyPromise=new Promise(resolve=>bridgeState.readyResolve=resolve);
+function initGasBridge(){
+  const frame=$('#gasBridgeFrame');
+  if(!frame) return;
+  if(!PWA_BACKEND_URL){
+    bridgeState.readyResolve(false);
+    return;
+  }
+  const sep=PWA_BACKEND_URL.includes('?')?'&':'?';
+  frame.src=PWA_BACKEND_URL+sep+'bridge=1&pwa=3.2';
+}
+window.addEventListener('message',ev=>{
+  const frame=$('#gasBridgeFrame');
+  if(!frame || ev.source!==frame.contentWindow) return;
+  const m=ev.data||{};
+  if(m.type==='BDC_RPC_READY'){
+    bridgeState.ready=true; bridgeState.readyResolve(true); return;
+  }
+  if(m.type==='BDC_RPC_RESPONSE' && m.id){
+    const p=bridgeState.pending.get(m.id); if(!p)return;
+    bridgeState.pending.delete(m.id); clearTimeout(p.timer);
+    if(m.ok) p.resolve(m.result); else p.reject(new Error(m.error||'Lỗi Google Apps Script Bridge.'));
+  }
+});
+async function ensureBridgeReady(){
+  if(bridgeState.ready) return true;
+  const ok=await Promise.race([bridgeState.readyPromise,new Promise(resolve=>setTimeout(()=>resolve(false),15000))]);
+  if(!ok) throw new Error('Không kết nối được Apps Script Bridge. Kiểm tra BACKEND_URL và Deployment V3.2.');
+  return true;
+}
+async function gasCall(fn, ...args){
+  await ensureBridgeReady();
+  const frame=$('#gasBridgeFrame');
+  if(!frame?.contentWindow) throw new Error('Apps Script Bridge chưa sẵn sàng.');
+  return new Promise((resolve,reject)=>{
+    const id='rpc-'+Date.now()+'-'+(++bridgeState.seq);
+    const timer=setTimeout(()=>{bridgeState.pending.delete(id);reject(new Error('Google Apps Script phản hồi quá thời gian.'));},45000);
+    bridgeState.pending.set(id,{resolve,reject,timer});
+    frame.contentWindow.postMessage({type:'BDC_RPC_REQUEST',id,method:fn,args},'*');
+  });
+}
+function normalizeServerError(e){
+  let msg=String(e && e.message || e || 'Lỗi không xác định').replace(/^Exception:\s*/,'');
+  if(msg.includes('CONFLICT|')) msg=msg.split('CONFLICT|').pop();
+  if(msg.includes('DB_OPEN_FAILED|')) msg=msg.split('DB_OPEN_FAILED|').pop();
+  return msg;
+}
+function setSyncState(state, text){
+  const pill=$('#syncPill'); if(!pill)return;
+  pill.classList.remove('online','offline','syncing'); pill.classList.add(state);
+  $('#syncText').textContent=text;
+}
+function showConnectionError(e){
+  const msg=normalizeServerError(e);
+  setSyncState('offline','Không kết nối Google');
+  const box=$('#connectionError');
+  if(box){ $('#connectionErrorText').textContent=' '+msg; box.classList.remove('hidden'); }
+  toast(msg, 6000);
+  console.error(e);
+}
+function clearConnectionError(){ $('#connectionError')?.classList.add('hidden'); }
+async function bootstrapOnline(){
+  setSyncState('syncing','Đang kết nối Google…');
+  try{
+    const hc=await gasCall('apiHealth');
+    if(!hc || !hc.ok) throw new Error('Health check không thành công.');
+    if(hc.version!==EXPECTED_BACKEND) throw new Error(`Backend đang là ${hc.version||'không rõ'}, cần ${EXPECTED_BACKEND}. Hãy Deploy phiên bản mới.`);
+    applyMachineCatalogPayload(hc);
+    const data=await gasCall('apiListRecords');
+    applyMachineCatalogPayload(data);
+    const records=data.records||[];
+    setRecords(records);
+    lastServerSnapshot=JSON.stringify(records);
+    clearConnectionError();
+    refreshDashboard(); renderHistory(); renderHiddenMachinesDialog(); showView('home');
+    setSyncState('online',`Google · ${records.length} phiếu`);
+  }catch(e){
+    refreshDashboard(); renderHistory(); showView('home');
+    showConnectionError(e);
+  }
+}
+async function syncFromServer(force=false){
+  setSyncState('syncing','Đang đồng bộ…');
+  try{
+    const data=await gasCall('apiListRecords');
+    applyMachineCatalogPayload(data);
+    const records=data.records||[];
+    const snapshot=JSON.stringify(records);
+    if(force || snapshot!==lastServerSnapshot){
+      setRecords(records); lastServerSnapshot=snapshot; refreshDashboard(); renderHistory();
+    }
+    clearConnectionError();
+    setSyncState('online',`Google · ${records.length} phiếu`);
+    return true;
+  }catch(e){ showConnectionError(e); return false; }
+}
+async function pushRecordToServer(record){
+  setSyncState('syncing','Đang lưu Google…');
+  try{
+    const data=await gasCall('apiSaveRecord',record);
+    if(!data || !data.ok || !data.record) throw new Error('Server không trả lại phiếu sau khi lưu.');
+    upsertRecord(data.record); currentRecord=data.record;
+    lastServerSnapshot='';
+    clearConnectionError();
+    setSyncState('online','Đã lưu Google');
+    await syncFromServer(true);
+    return true;
+  }catch(e){ showConnectionError(e); return false; }
+}
+async function deleteRecordOnServer(id){
+  const data=await gasCall('apiDeleteRecord',id);
+  if(!data || !data.ok) throw new Error('Không xóa được phiếu trên Google Sheets.');
+  return true;
+}
+
+function getRecords(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function setRecords(records){ localStorage.setItem(STORAGE_KEY, JSON.stringify((records||[]).map(normalizeRecordForUi))); }
+function upsertRecord(record){
+  const records = getRecords();
+  const i = records.findIndex(r => r.id === record.id);
+  record=normalizeRecordForUi(record);
+  if(i >= 0) records[i] = record; else records.unshift(record);
+  records.sort((a,b) => (b.updatedAt||'').localeCompare(a.updatedAt||''));
+  setRecords(records);
+}
+function toast(message,duration=2600){
+  const el=$('#toast'); if(!el)return; el.textContent=message; el.classList.add('show');
+  clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),duration);
+}
+function formatDate(d){ if(!d) return 'Chưa chọn ngày'; const [y,m,day] = d.split('-'); return `${day}/${m}/${y}`; }
+function lastSavedModeForMachine(name){
+  const key=String(name||'').trim().toLowerCase();
+  if(!key) return '';
+  const records=getRecords().slice().sort((a,b)=>String(b.updatedAt||b.createdAt||'').localeCompare(String(a.updatedAt||a.createdAt||'')));
+  for(const r of records){
+    const m=(r.machines||[]).find(x=>String(x?.name||'').trim().toLowerCase()===key);
+    if(m && MACHINE_MODES.includes(m.mode)) return m.mode;
+  }
+  return '';
+}
+function emptyMachine(name, mode=''){
+  return {name,mode:MACHINE_MODES.includes(mode)?mode:'',status:'',readings:{power:'',frequency:'',oilAfterFilter:'',temperature:''},faultNote:''};
+}
+
+function normalizeRecordForUi(input){
+  const r=JSON.parse(JSON.stringify(input||{}));
+  r.header=r.header||{}; r.personnel=r.personnel||{}; r.finalEval=r.finalEval||{}; r.confirmation=r.confirmation||{};
+  r.incidents=Array.isArray(r.incidents)?r.incidents:[]; r.works=Array.isArray(r.works)?r.works:[]; r.followups=Array.isArray(r.followups)?r.followups:[];
+  const legacyParams=r.parameters||{};
+  r.machines=(Array.isArray(r.machines)?r.machines:[]).map(m=>{
+    const name=String(m.name||'').trim();
+    const readings=m.readings||{};
+    return {
+      name,
+      mode:m.mode||'',
+      status:m.status||'',
+      readings:{
+        power:readings.power ?? legacyParams.power?.[name] ?? '',
+        frequency:readings.frequency ?? legacyParams.frequency?.[name] ?? '',
+        oilAfterFilter:readings.oilAfterFilter ?? legacyParams.oilAfterFilter?.[name] ?? '',
+        temperature:readings.temperature ?? legacyParams.coolantTemp?.[name] ?? ''
+      },
+      faultNote:m.faultNote || (m.status==='Lỗi' ? (m.note||'') : '')
+    };
+  }).filter(m=>m.name);
+  r.incidents=r.incidents.map(x=>({
+    machine:x.machine||'',
+    type:x.type || ((x.alert==='Sự cố'||x.alert==='Cảnh báo')?x.alert:'Cảnh báo'),
+    content:x.content || [x.alert,x.cause,x.action,x.currentStatus].filter(Boolean).join(' | ')
+  }));
+  r.auxiliaries=[];
+  r.parameters={};
+  return r;
+}
+function defaultRecord(){
+  return {
+    id:uid(),status:'draft',createdAt:nowIso(),updatedAt:nowIso(),
+    header:{formCode:'',issueNo:'',effectiveDate:'',date:today(),shift:'',startTime:'',endTime:'',machineCount:'',responsible:''},
+    personnel:{outgoingStaff:'',incomingStaff:'',shiftLeader:'',personnelNote:''},
+    machines:machineCatalog.map(name=>emptyMachine(name,lastSavedModeForMachine(name))),
+    parameters:{},auxiliaries:[],incidents:[],works:[],followups:[],
+    finalEval:{generalStatus:'',runningMachines:'',totalMachines:'',totalIncidents:'',generalCondition:''},
+    confirmation:{outgoing:'',incoming:'',leader:''}
+  };
+}
+function machineNamesForRecord(record=currentRecord){
+  const names=[...(record?.machines||[]).map(m=>m.name),...machineCatalog];
+  const seen=new Set(); return names.filter(n=>n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+}
+function renderMachineStatuses(record){
+  const cards=record.machines.map((m,i)=>{
+    const catalogState=machineCatalogStatus(m.name);
+    const badge=catalogState==='hidden' ? '<span class="catalog-badge">Đã ẩn khỏi danh mục</span>' : (catalogState==='deleted' ? '<span class="catalog-badge deleted">Ngoài danh mục</span>' : '');
+    const primaryAction=catalogState==='active'
+      ? `<button type="button" class="machine-tool-btn no-print" data-machine-action="hide" data-machine-name="${esc(m.name)}">Ẩn</button>`
+      : `<button type="button" class="machine-tool-btn no-print" data-machine-action="show" data-machine-name="${esc(m.name)}">Hiện lại</button>`;
+    const deleteAction=catalogState!=='deleted' ? `<button type="button" class="machine-tool-btn danger no-print" data-machine-action="delete" data-machine-name="${esc(m.name)}">Xóa</button>` : '';
+    return `<article class="machine-card" data-machine-index="${i}" data-machine-name="${esc(m.name)}">
+      <div class="machine-card-head">
+        <div>
+          <div class="machine-title-wrap"><h3>${esc(m.name)}</h3>${badge}</div>
+          <div class="machine-tools">${primaryAction}${deleteAction}</div>
+        </div>
+        <div class="machine-mode"><label>Chế độ vận hành
+          <select data-field="mode"><option value="">-- Chọn --</option>${MACHINE_MODES.map(v=>`<option value="${v}" ${m.mode===v?'selected':''}>${v}</option>`).join('')}</select>
+        </label></div>
+      </div>
+      <div class="status-pills">
+        ${['Chạy','Dừng','Lỗi'].map(st=>`<label><input type="radio" name="machineStatus_${i}" value="${st}" ${m.status===st?'checked':''}/> ${st}</label>`).join('')}
+      </div>
+    </article>`;
+  }).join('');
+  const hiddenCard=hiddenMachineCatalog.length ? `<button type="button" id="manageHiddenMachinesBtn" class="manage-hidden-card no-print">👁 Máy đã ẩn (${hiddenMachineCatalog.length})</button>` : '';
+  $('#machineStatusContainer').innerHTML = cards + `<button type="button" id="addMachineBtn" class="add-machine-card no-print">＋ Thêm mới</button>` + hiddenCard;
+}
+
+function renderParameters(record){
+  const active=(record.machines||[]).filter(m=>m.status==='Chạy'||m.status==='Lỗi');
+  if(!active.length){
+    $('#parametersContainer').innerHTML='<div class="empty-state">Chưa có máy ở trạng thái Chạy hoặc Lỗi. Máy Dừng sẽ không hiện ô nhập tại đây.</div>';
+    return;
+  }
+  $('#parametersContainer').innerHTML=active.map(m=>{
+    if(m.status==='Lỗi') return `<article class="operation-card fault" data-operation-machine="${esc(m.name)}">
+      <div class="operation-card-head"><h3>${esc(m.name)} · ${esc(m.mode||'Chưa chọn chế độ')}</h3><span class="machine-state-badge fault">Lỗi</span></div>
+      <label>Nội dung lỗi<textarea class="fault-text" data-field="faultNote" placeholder="Nhập nội dung lỗi của ${esc(m.name)}">${esc(m.faultNote||'')}</textarea></label>
+    </article>`;
+    const rd=m.readings||{};
+    return `<article class="operation-card running" data-operation-machine="${esc(m.name)}">
+      <div class="operation-card-head"><h3>${esc(m.name)} · ${esc(m.mode||'Chưa chọn chế độ')}</h3><span class="machine-state-badge running">Chạy</span></div>
+      <div class="reading-grid">
+        <label>Công suất (kW)<input data-field="power" inputmode="decimal" value="${esc(rd.power||'')}" /></label>
+        <label>Tần số (Hz)<input data-field="frequency" inputmode="decimal" value="${esc(rd.frequency||'')}" /></label>
+        <label>Áp suất sau lọc<input data-field="oilAfterFilter" inputmode="decimal" value="${esc(rd.oilAfterFilter||'')}" /></label>
+        <label>Nhiệt độ (°C)<input data-field="temperature" inputmode="decimal" value="${esc(rd.temperature||'')}" /></label>
+      </div>
+    </article>`;
+  }).join('');
+}
+function renderIncidents(record){
+  const list=record.incidents||[];
+  const names=machineNamesForRecord(record);
+  $('#incidentContainer').innerHTML=list.length?list.map((x,i)=>`
+    <article class="repeat-card" data-incident-index="${i}">
+      <div class="repeat-card-head"><div class="repeat-card-title">Mục ${i+1}</div><button type="button" class="remove-btn no-print" data-remove="incident">Xóa</button></div>
+      <div class="incident-grid-simple">
+        <label>Máy<select data-field="machine"><option value="">-- Chọn máy --</option>${names.map(m=>`<option value="${esc(m)}" ${x.machine===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+        <label>Loại<select data-field="type"><option value="Cảnh báo" ${x.type==='Cảnh báo'?'selected':''}>Cảnh báo</option><option value="Sự cố" ${x.type==='Sự cố'?'selected':''}>Sự cố</option></select></label>
+        <label>Nội dung<textarea data-field="content" rows="2" placeholder="Nhập nội dung sự cố/cảnh báo của máy">${esc(x.content||'')}</textarea></label>
+      </div>
+    </article>`).join(''):'<div class="empty-state">Chưa ghi nhận sự cố/cảnh báo trong ca.</div>';
+}
+function syncDerivedCounts(record){
+  const machines=record?.machines||[];
+  const running=machines.filter(m=>m.status==='Chạy').length;
+  const tracked=machines.filter(m=>m.status).length;
+  const runningEl=document.querySelector('[name="runningMachines"]'); if(runningEl) runningEl.value=String(running);
+  const totalEl=document.querySelector('[name="totalMachines"]'); if(totalEl) totalEl.value=String(tracked);
+  const countEl=document.querySelector('[name="machineCount"]'); if(countEl) countEl.value=String(tracked);
+  const incidentEl=document.querySelector('[name="totalIncidents"]'); if(incidentEl) incidentEl.value=String((record?.incidents||[]).filter(x=>x.machine||x.content).length);
+}
+function renderHiddenMachinesDialog(){
+  const box=$('#hiddenMachinesList'); if(!box)return;
+  if(!hiddenMachineCatalog.length){
+    box.innerHTML='<div class="empty-state">Không có máy nào đang ẩn.</div>';
+    return;
+  }
+  box.innerHTML=hiddenMachineCatalog.map(name=>`<div class="hidden-machine-row" data-hidden-machine="${esc(name)}"><strong>${esc(name)}</strong><div class="hidden-machine-actions"><button type="button" class="btn btn-secondary btn-sm" data-hidden-action="show">Hiện lại</button><button type="button" class="btn btn-ghost btn-sm" data-hidden-action="delete">Xóa</button></div></div>`).join('');
+}
+function applyCatalogResponse(data){
+  applyMachineCatalogPayload(data);
+  if(currentRecord){
+    currentRecord=collectForm();
+    renderMachineStatuses(currentRecord); renderParameters(currentRecord); renderIncidents(currentRecord); renderFollowups(currentRecord); syncDerivedCounts(currentRecord);
+  }
+  renderHiddenMachinesDialog();
+}
+async function setMachineVisibility(name, active){
+  try{
+    setSyncState('syncing', active?'Đang hiện máy…':'Đang ẩn máy…');
+    const data=await gasCall('apiSetMachineActive',name,active);
+    if(!data || !data.ok) throw new Error('Google Sheets không xác nhận thay đổi danh mục máy.');
+    applyMachineCatalogPayload(data);
+    if(currentRecord){
+      currentRecord=collectForm();
+      const target=currentRecord.machines.find(m=>m.name.toLowerCase()===String(name).toLowerCase());
+      if(!active && target && !machineHasEnteredData(target)) currentRecord.machines=currentRecord.machines.filter(m=>m.name.toLowerCase()!==String(name).toLowerCase());
+      if(active && !currentRecord.machines.some(m=>m.name.toLowerCase()===String(name).toLowerCase())) currentRecord.machines.push(emptyMachine(name,lastSavedModeForMachine(name)));
+      renderMachineStatuses(currentRecord); renderParameters(currentRecord); renderIncidents(currentRecord); renderFollowups(currentRecord); syncDerivedCounts(currentRecord);
+    }
+    renderHiddenMachinesDialog();
+    setSyncState('online',active?'Đã hiện máy':'Đã ẩn máy');
+    toast(active?`Đã hiện lại ${name}.`:`Đã ẩn ${name}. Dữ liệu lịch sử không bị xóa.`);
+  }catch(e){showConnectionError(e);}
+}
+async function deleteMachineCatalog(name){
+  try{
+    setSyncState('syncing','Đang xóa máy…');
+    const data=await gasCall('apiDeleteMachine',name);
+    if(!data || !data.ok) throw new Error('Google Sheets không xác nhận xóa máy.');
+    applyMachineCatalogPayload(data);
+    if(currentRecord){
+      currentRecord=collectForm();
+      const target=currentRecord.machines.find(m=>m.name.toLowerCase()===String(name).toLowerCase());
+      if(target && !machineHasEnteredData(target)) currentRecord.machines=currentRecord.machines.filter(m=>m.name.toLowerCase()!==String(name).toLowerCase());
+      renderMachineStatuses(currentRecord); renderParameters(currentRecord); renderIncidents(currentRecord); renderFollowups(currentRecord); syncDerivedCounts(currentRecord);
+    }
+    renderHiddenMachinesDialog();
+    setSyncState('online','Đã xóa máy');
+    toast(`Đã xóa ${name} khỏi danh mục. Lịch sử cũ vẫn được giữ.`);
+  }catch(e){showConnectionError(e);}
+}
+function requestDeleteMachine(name){
+  machineDeleteTargetName=name;
+  deleteTargetId=null;
+  $('#dialogTitle').textContent='Xóa máy khỏi danh mục?';
+  $('#dialogMessage').textContent=`Xóa ${name} khỏi danh mục dùng chung? Dữ liệu của máy trong các phiếu lịch sử sẽ KHÔNG bị xóa. Nếu cần tạm thời không dùng, nên chọn Ẩn.`;
+  $('#dialogConfirmBtn').textContent='Xóa máy';
+  $('#confirmDialog').showModal();
+}
+async function addNewMachine(){
+  const raw=prompt('Nhập tên máy mới:'); if(raw===null)return;
+  const name=raw.trim().replace(/\s+/g,' '); if(!name){toast('Tên máy không được để trống.');return;}
+  if(machineCatalog.some(x=>x.toLowerCase()===name.toLowerCase())){toast('Máy này đã có trong danh mục.');return;}
+  try{
+    setSyncState('syncing','Đang cập nhật danh mục máy…');
+    const data=await gasCall('apiAddMachine',name);
+    if(!data || !data.ok) throw new Error('Không thêm được máy vào Google Sheets.');
+    applyMachineCatalogPayload(data);
+    currentRecord=collectForm();
+    if(!currentRecord.machines.some(m=>m.name.toLowerCase()===name.toLowerCase())) currentRecord.machines.push(emptyMachine(name,lastSavedModeForMachine(name)));
+    renderMachineStatuses(currentRecord); renderParameters(currentRecord); renderIncidents(currentRecord); renderFollowups(currentRecord); syncDerivedCounts(currentRecord);
+    renderHiddenMachinesDialog();
+    setSyncState('online','Đã cập nhật danh mục'); toast(`Đã thêm/hiện máy ${name}.`);
+  }catch(e){showConnectionError(e);}
+}
+
+function renderWorks(record){
+  $('#workContainer').innerHTML = record.works.length ? record.works.map((w,i)=>`
+    <article class="repeat-card" data-work-index="${i}"><div class="work-grid"><label>Công việc ${i+1}<input data-field="content" value="${esc(w.content)}" placeholder="Mô tả công việc đã thực hiện" /></label><button type="button" class="remove-btn no-print" data-remove="work">Xóa</button></div></article>`).join('') : '<div class="empty-state">Chưa có công việc được ghi nhận.</div>';
+}
+function renderFollowups(record){
+  $('#followupContainer').innerHTML = record.followups.length ? record.followups.map((f,i)=>`
+    <article class="repeat-card" data-follow-index="${i}">
+      <div class="repeat-card-head"><div class="repeat-card-title">Nội dung ${i+1}</div><button type="button" class="remove-btn no-print" data-remove="followup">Xóa</button></div>
+      <div class="follow-grid">
+        <label>Nội dung cần theo dõi / xử lý<input data-field="content" value="${esc(f.content)}" /></label>
+        <label>Máy<select data-field="machine"><option value="">-- Chọn --</option>${machineNamesForRecord(record).map(m=>`<option value="${esc(m)}" ${f.machine===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+        <label>Mức độ<select data-field="priority"><option value="">-- Chọn --</option>${['Cao','TB','Thấp'].map(v=>`<option ${f.priority===v?'selected':''}>${v}</option>`).join('')}</select></label>
+        <label>Người phụ trách<input data-field="assignee" value="${esc(f.assignee)}" /></label>
+      </div>
+    </article>`).join('') : '<div class="empty-state">Không có nội dung cần bàn giao cho ca sau.</div>';
+}
+
+function fillSimpleForm(record){
+  const map = {...record.header,...record.personnel,...record.finalEval,
+    confirmOutgoing:record.confirmation.outgoing,confirmIncoming:record.confirmation.incoming,confirmLeader:record.confirmation.leader};
+  for(const [name,val] of Object.entries(map)){
+    const el = document.querySelector(`[name="${CSS.escape(name)}"]`);
+    if(!el) continue;
+    if(el.type==='radio') continue;
+    el.value = val ?? '';
+  }
+  $$('input[name="generalStatus"]').forEach(r=>r.checked = r.value===record.finalEval.generalStatus);
+  $('#recordId').value = record.id; $('#recordStatus').value = record.status;
+}
+function loadRecordToForm(record){
+  currentRecord = normalizeRecordForUi(record);
+  fillSimpleForm(currentRecord); renderMachineStatuses(currentRecord); renderParameters(currentRecord); renderIncidents(currentRecord); renderWorks(currentRecord); renderFollowups(currentRecord); syncDerivedCounts(currentRecord);
+  $('#formTitle').textContent = currentRecord.status==='completed' ? 'Xem / sửa phiếu giao ban' : 'Phiếu giao ban ca trực';
+  $('#saveState').textContent = currentRecord.status==='completed' ? 'Đã hoàn tất' : 'Bản nháp';
+  showView('form'); setTimeout(()=>window.scrollTo({top:0,behavior:'instant'}),0);
+}
+
+function collectForm(){
+  const fd=new FormData($('#shiftForm'));
+  const get=n=>(fd.get(n)??'').toString().trim();
+  const record=normalizeRecordForUi(currentRecord?JSON.parse(JSON.stringify(currentRecord)):defaultRecord());
+  record.id=$('#recordId').value||record.id;
+  record.status=$('#recordStatus').value||'draft';
+  record.header={formCode:get('formCode'),issueNo:get('issueNo'),effectiveDate:get('effectiveDate'),date:get('date'),shift:get('shift'),startTime:get('startTime'),endTime:get('endTime'),machineCount:get('machineCount'),responsible:get('responsible')};
+  record.personnel={outgoingStaff:get('outgoingStaff'),incomingStaff:get('incomingStaff'),shiftLeader:get('shiftLeader'),personnelNote:get('personnelNote')};
+  const previousByName=Object.fromEntries((record.machines||[]).map(m=>[m.name,m]));
+  record.machines=$$('.machine-card').map(card=>{
+    const name=card.dataset.machineName;
+    const prev=previousByName[name]||emptyMachine(name);
+    const status=card.querySelector('input[type="radio"]:checked')?.value||'';
+    const mode=$('[data-field="mode"]',card)?.value||'';
+    return {name,mode,status,readings:{...(prev.readings||{})},faultNote:prev.faultNote||''};
+  });
+  const byName=Object.fromEntries(record.machines.map(m=>[m.name,m]));
+  $$('.operation-card[data-operation-machine]').forEach(card=>{
+    const m=byName[card.dataset.operationMachine]; if(!m)return;
+    if(m.status==='Chạy'){
+      m.readings={power:$('[data-field="power"]',card)?.value.trim()||'',frequency:$('[data-field="frequency"]',card)?.value.trim()||'',oilAfterFilter:$('[data-field="oilAfterFilter"]',card)?.value.trim()||'',temperature:$('[data-field="temperature"]',card)?.value.trim()||''};
+      m.faultNote='';
+    }else if(m.status==='Lỗi'){
+      m.readings={power:'',frequency:'',oilAfterFilter:'',temperature:''};
+      m.faultNote=$('[data-field="faultNote"]',card)?.value.trim()||'';
+    }
+  });
+  record.machines.forEach(m=>{
+    if(m.status==='Dừng'||!m.status){m.readings={power:'',frequency:'',oilAfterFilter:'',temperature:''};m.faultNote='';}
+    if(m.status==='Chạy')m.faultNote='';
+    if(m.status==='Lỗi')m.readings={power:'',frequency:'',oilAfterFilter:'',temperature:''};
+  });
+  record.parameters={}; record.auxiliaries=[];
+  record.incidents=$$('.repeat-card[data-incident-index]').map(card=>({machine:$('[data-field="machine"]',card)?.value.trim()||'',type:$('[data-field="type"]',card)?.value.trim()||'Cảnh báo',content:$('[data-field="content"]',card)?.value.trim()||''})).filter(x=>x.machine||x.content);
+  record.works=$$('.repeat-card[data-work-index]').map(card=>({content:$('[data-field="content"]',card).value.trim()})).filter(x=>x.content);
+  record.followups=$$('.repeat-card[data-follow-index]').map(card=>Object.fromEntries(['content','machine','priority','assignee'].map(k=>[k,$(`[data-field="${k}"]`,card).value.trim()]))).filter(x=>Object.values(x).some(Boolean));
+  record.finalEval={generalStatus:get('generalStatus'),runningMachines:get('runningMachines'),totalMachines:get('totalMachines'),totalIncidents:get('totalIncidents'),generalCondition:get('generalCondition')};
+  record.confirmation={outgoing:get('confirmOutgoing'),incoming:get('confirmIncoming'),leader:get('confirmLeader')};
+  const tracked=record.machines.filter(m=>m.status).length; const running=record.machines.filter(m=>m.status==='Chạy').length;
+  record.header.machineCount=String(tracked); record.finalEval.runningMachines=String(running); record.finalEval.totalMachines=String(tracked); record.finalEval.totalIncidents=String(record.incidents.length);
+  record.updatedAt=nowIso();
+  return record;
+}
+
+async function saveRecord(status='draft'){
+  const record=collectForm(); record.status=status; $('#recordStatus').value=status;
+  if(status==='completed'){
+    if(!record.header.date || !record.header.shift){toast('Cần chọn Ngày và Ca trực trước khi hoàn tất.');return false;}
+    if(!record.confirmation.outgoing || !record.confirmation.incoming){toast('Cần nhập Người giao ca và Người nhận ca.');return false;}
+    if(record.finalEval.totalIncidents==='' && record.incidents.length) record.finalEval.totalIncidents=String(record.incidents.length);
+  }
+  $('#saveState').textContent='Đang lưu lên Google Sheets…';
+  $('#saveDraftBtn').disabled=true; $('#completeBtn').disabled=true;
+  const ok=await pushRecordToServer(record);
+  $('#saveDraftBtn').disabled=false; $('#completeBtn').disabled=false;
+  if(ok){
+    $('#saveState').textContent=status==='completed'?'Đã hoàn tất · đã lưu Google':'Đã lưu Google';
+    toast(status==='completed'?'Đã hoàn tất và lưu vào Google Sheets.':'Đã lưu nháp vào Google Sheets.');
+    return true;
+  }
+  $('#saveState').textContent='CHƯA LƯU GOOGLE · kiểm tra lỗi phía trên';
+  return false;
+}
+
+function newRecord(){ loadRecordToForm(defaultRecord()); }
+function showView(name){
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  $(`#${name}View`).classList.add('active');
+  $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
+  if(name==='home') refreshDashboard(); if(name==='history') renderHistory(); window.scrollTo(0,0);
+}
+function recordSearchText(r){ return JSON.stringify([r.header?.responsible,r.personnel,r.machines,r.incidents,r.followups]).toLowerCase(); }
+function recordHasIncident(r){ return (r.incidents||[]).length>0 || Number(r.finalEval?.totalIncidents||0)>0; }
+function cardHtml(r){
+  const incidents=(r.incidents||[]).length; const statusText=r.status==='completed'?'Hoàn tất':'Nháp';
+  return `<article class="record-card" data-record-id="${r.id}">
+    <div class="record-main">
+      <div class="record-topline"><span class="record-title">${formatDate(r.header?.date)} · ${esc(r.header?.shift||'Chưa chọn ca')}</span><span class="badge ${r.status}">${statusText}</span>${recordHasIncident(r)?`<span class="badge alert">${incidents || r.finalEval?.totalIncidents || 1} sự cố/cảnh báo</span>`:''}</div>
+      <div class="record-meta"><span>👤 ${esc(r.header?.responsible||'Chưa nhập người phụ trách')}</span><span>▶ ${esc(r.finalEval?.runningMachines||String((r.machines||[]).filter(m=>m.status==='Chạy').length))} chạy</span><span>⚙ ${esc(r.finalEval?.totalMachines||String((r.machines||[]).filter(m=>m.status).length))} máy</span></div>
+      <div class="record-note">${esc(r.finalEval?.generalCondition || r.finalEval?.generalStatus || r.finalEval?.generalNote || 'Chưa có đánh giá cuối ca')}</div>
+    </div>
+    <div class="record-actions no-print"><button class="btn btn-secondary btn-sm" data-card-action="open">Xem / sửa</button><button class="btn btn-ghost btn-sm" data-card-action="clone">Nhân bản</button><button class="btn btn-ghost btn-sm" data-card-action="delete">Xóa</button></div>
+  </article>`;
+}
+function refreshDashboard(){
+  const records=getRecords(); $('#statTotal').textContent=records.length; $('#statCompleted').textContent=records.filter(r=>r.status==='completed').length; $('#statIncident').textContent=records.filter(recordHasIncident).length;
+  $('#recentList').innerHTML=records.slice(0,4).map(cardHtml).join('') || '<div class="empty-state">Chưa có phiếu nào. Tạo phiếu đầu tiên để bắt đầu lưu lịch sử.</div>';
+}
+function filteredRecords(){
+  let records=getRecords(); const q=$('#historySearch').value.trim().toLowerCase(), shift=$('#historyShiftFilter').value, status=$('#historyStatusFilter').value, from=$('#historyFromDate').value,to=$('#historyToDate').value;
+  return records.filter(r=>(!q||recordSearchText(r).includes(q))&&(!shift||r.header?.shift===shift)&&(!status||r.status===status)&&(!from||r.header?.date>=from)&&(!to||r.header?.date<=to));
+}
+function renderHistory(){
+  const records=filteredRecords(); $('#historyCount').textContent=`Hiển thị ${records.length} / ${getRecords().length} phiếu`;
+  $('#historyList').innerHTML=records.map(cardHtml).join('') || '<div class="empty-state">Không tìm thấy phiếu phù hợp với bộ lọc.</div>';
+}
+async function deleteRecord(id){ try{await deleteRecordOnServer(id);setRecords(getRecords().filter(r=>r.id!==id));refreshDashboard();renderHistory();toast('Đã xóa phiếu.');await syncFromServer(true);}catch(e){toast('Không thể xóa: '+e.message);} }
+function cloneRecord(id){ const src=getRecords().find(r=>r.id===id); if(!src)return; const copy=JSON.parse(JSON.stringify(src)); copy.id=uid();copy.status='draft';copy.createdAt=nowIso();copy.updatedAt=nowIso();delete copy._server;copy.header.date=today();copy.header.shift='';copy.confirmation={outgoing:'',incoming:'',leader:''};loadRecordToForm(copy);toast('Đã tạo bản sao. Bấm Lưu nháp để ghi vào Google Sheets.'); }
+function openRecord(id){ const r=getRecords().find(x=>x.id===id); if(r)loadRecordToForm(r); }
+function handleCardAction(e){ const btn=e.target.closest('[data-card-action]'); if(!btn)return; const card=btn.closest('[data-record-id]'); if(!card)return; const id=card.dataset.recordId; const act=btn.dataset.cardAction; if(act==='open')openRecord(id);if(act==='clone')cloneRecord(id);if(act==='delete'){deleteTargetId=id;machineDeleteTargetName=null;$('#dialogTitle').textContent='Xóa phiếu?';$('#dialogMessage').textContent='Phiếu sẽ bị xóa khỏi lịch sử dùng chung trên máy chủ.';$('#dialogConfirmBtn').textContent='Xóa phiếu';$('#confirmDialog').showModal();}}
+
+function downloadBlob(blob,name){ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000); }
+function csvEscape(v){ const s=String(v??''); return /[",\n]/.test(s)?`"${s.replaceAll('"','""')}"`:s; }
+function exportCsv(){
+  const rows=[['Ngày','Ca','Từ','Đến','Người phụ trách','Trạng thái','Số máy chạy','Tổng số máy','Số sự cố/cảnh báo','Đánh giá cuối ca','Người giao','Người nhận']];
+  filteredRecords().forEach(r=>rows.push([r.header.date,r.header.shift,r.header.startTime,r.header.endTime,r.header.responsible,r.status==='completed'?'Hoàn tất':'Nháp',r.finalEval?.runningMachines||'',r.finalEval?.totalMachines||'',r.incidents?.length||0,r.finalEval?.generalStatus||'',r.confirmation.outgoing,r.confirmation.incoming]));
+  const bom='\ufeff';downloadBlob(new Blob([bom+rows.map(row=>row.map(csvEscape).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),`lich_su_giao_ban_${today()}.csv`);toast('Đã xuất CSV.');
+}
+
+function backupJson(){ downloadBlob(new Blob([JSON.stringify({version:1,exportedAt:nowIso(),records:getRecords()},null,2)],{type:'application/json'}),`backup_giao_ban_${today()}.json`);toast('Đã tạo file sao lưu JSON.'); }
+async function restoreJson(file){
+  toast('V3.1 không nhập backup trực tiếp để tránh ghi nhầm dữ liệu. File JSON vẫn dùng để sao lưu.',5000);
+}
+
+function bindRepeatEvents(){
+  $('#addIncidentBtn').addEventListener('click',()=>{currentRecord=collectForm();currentRecord.incidents.push({machine:'',type:'Cảnh báo',content:''});renderIncidents(currentRecord);syncDerivedCounts(currentRecord);});
+  $('#addWorkBtn').addEventListener('click',()=>{currentRecord=collectForm();currentRecord.works.push({content:''});renderWorks(currentRecord);});
+  $('#addFollowupBtn').addEventListener('click',()=>{currentRecord=collectForm();currentRecord.followups.push({content:'',machine:'',priority:'',assignee:''});renderFollowups(currentRecord);});
+  $('#shiftForm').addEventListener('click',e=>{
+    if(e.target.closest('#addMachineBtn')){addNewMachine();return;}
+    if(e.target.closest('#manageHiddenMachinesBtn')){renderHiddenMachinesDialog();$('#hiddenMachinesDialog').showModal();return;}
+    const machineBtn=e.target.closest('[data-machine-action]');
+    if(machineBtn){
+      const name=machineBtn.dataset.machineName;
+      const action=machineBtn.dataset.machineAction;
+      if(action==='hide') setMachineVisibility(name,false);
+      else if(action==='show') setMachineVisibility(name,true);
+      else if(action==='delete') requestDeleteMachine(name);
+      return;
+    }
+    const btn=e.target.closest('[data-remove]');if(!btn)return;currentRecord=collectForm();const card=btn.closest('.repeat-card');if(btn.dataset.remove==='incident')currentRecord.incidents.splice(+card.dataset.incidentIndex,1);if(btn.dataset.remove==='work')currentRecord.works.splice(+card.dataset.workIndex,1);if(btn.dataset.remove==='followup')currentRecord.followups.splice(+card.dataset.followIndex,1);renderIncidents(currentRecord);renderWorks(currentRecord);renderFollowups(currentRecord);syncDerivedCounts(currentRecord);
+  });
+  $('#shiftForm').addEventListener('change',e=>{
+    if(e.target.matches('.machine-card input[type="radio"], .machine-card select[data-field="mode"]')){
+      currentRecord=collectForm();renderParameters(currentRecord);renderIncidents(currentRecord);renderFollowups(currentRecord);syncDerivedCounts(currentRecord);
+    }
+  });
+}
+$$('[data-nav]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.nav)));
+$$('[data-action="new-record"]').forEach(b=>b.addEventListener('click',newRecord));
+$('#saveDraftBtn').addEventListener('click',async()=>{await saveRecord('draft');});
+$('#completeBtn').addEventListener('click',async()=>{if(await saveRecord('completed')) showView('history');});
+$('#printBtn').addEventListener('click',()=>window.print());
+$('#historySearch').addEventListener('input',renderHistory);['historyShiftFilter','historyStatusFilter','historyFromDate','historyToDate'].forEach(id=>$('#'+id).addEventListener('change',renderHistory));
+$('#resetFilterBtn').addEventListener('click',()=>{['historySearch','historyShiftFilter','historyStatusFilter','historyFromDate','historyToDate'].forEach(id=>$('#'+id).value='');renderHistory();});
+$('#exportCsvBtn').addEventListener('click',exportCsv);$('#backupBtn').addEventListener('click',backupJson);$('#restoreInput').addEventListener('change',e=>{if(e.target.files[0])restoreJson(e.target.files[0]);e.target.value='';});
+$('#recentList').addEventListener('click',handleCardAction);$('#historyList').addEventListener('click',handleCardAction);
+$('#confirmDialog').addEventListener('close',()=>{const confirmed=$('#confirmDialog').returnValue==='confirm';if(confirmed&&machineDeleteTargetName)deleteMachineCatalog(machineDeleteTargetName);else if(confirmed&&deleteTargetId)deleteRecord(deleteTargetId);deleteTargetId=null;machineDeleteTargetName=null;$('#dialogConfirmBtn').textContent='Xác nhận';});
+$('#closeHiddenMachinesBtn').addEventListener('click',()=>$('#hiddenMachinesDialog').close());
+$('#hiddenMachinesList').addEventListener('click',e=>{const row=e.target.closest('[data-hidden-machine]');const btn=e.target.closest('[data-hidden-action]');if(!row||!btn)return;const name=row.dataset.hiddenMachine;if(btn.dataset.hiddenAction==='show')setMachineVisibility(name,true);if(btn.dataset.hiddenAction==='delete'){ $('#hiddenMachinesDialog').close(); requestDeleteMachine(name); }});
+
+
+let deferredInstallPrompt=null;
+function isStandaloneMode(){return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;}
+function updateInstallButton(){
+  const btn=$('#installAppBtn'); if(!btn)return;
+  if(isStandaloneMode()) { btn.classList.add('hidden'); return; }
+  const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(deferredInstallPrompt || isiOS) btn.classList.remove('hidden'); else btn.classList.add('hidden');
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;updateInstallButton();});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;updateInstallButton();toast('Đã cài ứng dụng BDC Biogas Shift.');});
+$('#installAppBtn')?.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice;}catch(e){}
+    deferredInstallPrompt=null; updateInstallButton(); return;
+  }
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) toast('Trên iPhone/iPad: Safari → Chia sẻ → Thêm vào Màn hình chính.',6000);
+  else toast('Nếu nút cài chưa xuất hiện, mở menu trình duyệt và chọn Cài ứng dụng / Add to Home screen.',6000);
+});
+$('#backendSettingsBtn')?.addEventListener('click',()=>{
+  const raw=prompt('URL Google Apps Script /exec:',PWA_BACKEND_URL);
+  if(raw===null)return;
+  const u=raw.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\//i.test(u)){toast('URL không hợp lệ. Cần URL /macros/s/.../exec',5000);return;}
+  try{localStorage.setItem(window.BDC_CONFIG?.STORAGE_KEY||'bdc_bg_backend_url_v32',u);location.reload();}catch(e){toast('Không lưu được URL backend.',5000);}
+});
+$('#reloadPwaBtn')?.addEventListener('click',()=>location.reload());
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW register failed',err)));
+}
+updateInstallButton();
+initGasBridge();
+
+$('#syncNowBtn').addEventListener('click',()=>syncFromServer(true));
+$('#retryConnectionBtn')?.addEventListener('click',()=>bootstrapOnline());
+window.addEventListener('online',()=>syncFromServer(true));window.addEventListener('offline',()=>setSyncState('offline','Không có mạng'));
+setInterval(()=>{if(!document.hidden)syncFromServer(false)},15000);
+bindRepeatEvents();refreshDashboard();renderHistory();bootstrapOnline();
+</script>
+</body>
+</html>
