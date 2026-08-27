@@ -1,1 +1,101 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=./"><title>BDC Biogas</title></head><body>Đang mở ứng dụng…</body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b5d5e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BDC Biogas">
+  <title>BDC - Giao ban máy phát điện Biogas</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+  <script src="./config.js"></script>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3f6f7}
+    body{position:fixed;inset:0}
+    #appFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block}
+    #loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#f3f6f7;padding:24px}
+    .card{width:min(440px,92vw);background:#fff;border:1px solid #d7e1e3;border-radius:24px;box-shadow:0 16px 48px rgba(11,53,55,.12);padding:28px;text-align:center}
+    .logo{width:62px;height:62px;border-radius:18px;margin:0 auto 16px;background:#0b6b6c;color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px}
+    h1{font-size:22px;margin:0 0 8px;color:#102a2e} p{margin:0;color:#60767a;line-height:1.5}
+    .spinner{width:34px;height:34px;border:4px solid #dbe7e8;border-top-color:#0b6b6c;border-radius:50%;margin:22px auto 6px;animation:spin .85s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #errorBox{display:none;margin-top:18px;padding:14px;border-radius:14px;background:#fff0ed;color:#9d2d20;text-align:left;font-size:14px}
+    .actions{display:none;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+    button,a.btn{appearance:none;border:1px solid #c9d8da;background:#fff;color:#0b5d5e;border-radius:12px;padding:11px 14px;font-weight:700;text-decoration:none;cursor:pointer}
+    .primary{background:#0b6b6c!important;color:#fff!important;border-color:#0b6b6c!important}
+    #version{position:fixed;right:8px;bottom:7px;z-index:30;padding:4px 8px;border-radius:999px;background:rgba(15,45,49,.72);color:#fff;font-size:10px;pointer-events:none}
+    @media (display-mode:standalone){#version{bottom:max(7px,env(safe-area-inset-bottom))}}
+  </style>
+</head>
+<body>
+  <iframe id="appFrame" title="BDC Giao ban Biogas" allow="clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div id="loading">
+    <div class="card">
+      <div class="logo">BG</div>
+      <h1>Đang mở BDC Giao ban</h1>
+      <p>Ứng dụng đang tải trực tiếp từ Google Apps Script.</p>
+      <div class="spinner" id="spinner"></div>
+      <div id="errorBox"></div>
+      <div class="actions" id="actions">
+        <button id="retryBtn" class="primary">Thử lại</button>
+        <a id="directBtn" class="btn" target="_blank" rel="noopener">Mở trực tiếp</a>
+      </div>
+    </div>
+  </div>
+  <div id="version">PWA 3.2.4</div>
+<script>
+(function(){
+  'use strict';
+  const frame=document.getElementById('appFrame');
+  const loading=document.getElementById('loading');
+  const errBox=document.getElementById('errorBox');
+  const actions=document.getElementById('actions');
+  const spinner=document.getElementById('spinner');
+  const retryBtn=document.getElementById('retryBtn');
+  const directBtn=document.getElementById('directBtn');
+  const backend=String(window.BDC_CONFIG&&window.BDC_CONFIG.BACKEND_URL||'').trim();
+  let loadTimer=null;
+
+  function buildUrl(){
+    const sep=backend.includes('?')?'&':'?';
+    return backend+sep+'pwaEmbed=1&shell=324&_='+Date.now();
+  }
+  function showError(msg){
+    if(loadTimer) clearTimeout(loadTimer);
+    spinner.style.display='none';
+    errBox.textContent=msg;
+    errBox.style.display='block';
+    actions.style.display='flex';
+  }
+  function load(){
+    if(!backend){showError('Chưa cấu hình URL Google Apps Script /exec.');return;}
+    spinner.style.display='block';
+    errBox.style.display='none';
+    actions.style.display='none';
+    directBtn.href=backend;
+    frame.src=buildUrl();
+    if(loadTimer) clearTimeout(loadTimer);
+    loadTimer=setTimeout(()=>{
+      showError('Google Apps Script chưa tải xong. Có thể mở trực tiếp để kiểm tra Deployment.');
+    },20000);
+  }
+  frame.addEventListener('load',()=>{
+    if(loadTimer) clearTimeout(loadTimer);
+    // Một navigation thành công của iframe là đủ; phần nghiệp vụ chạy bên trong Apps Script,
+    // không cần RPC/CORS/postMessage với GitHub nữa.
+    setTimeout(()=>{loading.style.display='none';},120);
+  });
+  retryBtn.addEventListener('click',load);
+  load();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
